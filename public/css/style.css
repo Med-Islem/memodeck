@@ -8,3 +8,20 @@ main { max-width:960px; margin:1.5rem auto; padding:0 1rem; }
 .flash-error { background:#ffe3e3; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #ffb703; outline-offset:2px; }
 .site-footer { text-align:center; padding:2rem 1rem; color:#555; }
+
+.narrow { max-width: 420px; margin: 0 auto; }
+form label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+form input[type="text"], form input[type="email"], form input[type="password"] {
+  width: 100%; padding: .6rem; border: 1px solid #aab; border-radius: 6px; font: inherit;
+}
+button, .button {
+  margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 6px;
+  background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+.errors { background: #ffe3e3; border-radius: 6px; padding: .75rem 1rem .75rem 2rem; color: #7a1c1c; }
+.flash-success { background: #d3f9d8; }
+.inline-form { display: inline; }
+.site-header .link-button {
+  margin: 0; padding: 0; background: none; color: #fff; text-decoration: underline;
+}

@@ -10,8 +10,16 @@
 <header class="site-header">
   <a class="logo" href="/">MemoDeck</a>
   <nav>
-    <a href="/decks">Decks</a>
-    <a href="/dashboard">Dashboard</a>
+    <?php if (Auth::check()): ?>
+      <a href="/dashboard">Dashboard</a>
+      <form method="post" action="/logout" class="inline-form">
+        <?= csrf_field() ?>
+        <button type="submit" class="link-button">Log out (<?= e(Auth::user()['name']) ?>)</button>
+      </form>
+    <?php else: ?>
+      <a href="/login">Log in</a>
+      <a href="/register">Register</a>
+    <?php endif; ?>
   </nav>
 </header>
 <main>

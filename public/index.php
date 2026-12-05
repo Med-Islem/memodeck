@@ -9,14 +9,27 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+// Load classes automatically from src/, src/Repository/, src/Controller/.
+spl_autoload_register(function (string $class): void {
+    foreach (['src/', 'src/Repository/', 'src/Controller/'] as $dir) {
+        $file = __DIR__ . '/../' . $dir . $class . '.php';
+        if (is_file($file)) {
+            require $file;
+            return;
+        }
+    }
+});
+
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 require __DIR__ . '/../src/helpers.php';
-require __DIR__ . '/../src/Database.php';
 
 $path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path   = rtrim($path, '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'];
+
+$authController = fn() => new AuthController(new UserRepository(Database::pdo()));
 
 try {
     switch ($path) {
@@ -24,12 +37,31 @@ try {
             render('home', ['title' => 'Home']);
             break;
 
+        case '/register':
+            if (Auth::check()) { redirect('/dashboard'); }
+            $method === 'POST' ? $authController()->register() : $authController()->showRegister();
+            break;
+
+        case '/login':
+            if (Auth::check()) { redirect('/dashboard'); }
+            $method === 'POST' ? $authController()->login() : $authController()->showLogin();
+            break;
+
+        case '/logout':
+            if ($method !== 'POST') { redirect('/'); }
+            $authController()->logout();
+            break;
+
+        case '/dashboard':
+            Auth::requireLogin();
+            render('dashboard', ['title' => 'Dashboard', 'user' => Auth::user()]);
+            break;
+
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);
     }
 } catch (Throwable $ex) {
-    // Generic message for the user, details only in the server log.
     error_log($ex->getMessage());
     http_response_code(500);
     render('error', [
