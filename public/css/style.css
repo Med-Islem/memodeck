@@ -25,3 +25,25 @@ button:hover { filter: brightness(1.1); }
 .site-header .link-button {
   margin: 0; padding: 0; background: none; color: #fff; text-decoration: underline;
 }
+
+[hidden] { display: none !important; }
+
+.button { display: inline-block; text-decoration: none; }
+button.secondary { background: #e9ecef; color: var(--ink); }
+button.danger { background: #c92a2a; }
+form textarea, form select, input[type="search"] {
+  width: 100%; padding: .6rem; border: 1px solid #aab; border-radius: 6px; font: inherit;
+}
+form label.checkbox { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.filters { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-bottom: 1rem; }
+@media (min-width: 600px) { .filters { grid-template-columns: 2fr 1fr; } }
+
+.deck-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.deck-card { background: var(--card); padding: 1rem 1.25rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.deck-card h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
+.meta { color: #555; margin: .25rem 0; font-size: .9rem; }
+.badge { background: #e7f5ff; padding: .1rem .5rem; border-radius: 99px; font-size: .8rem; }
+.actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+.actions form { margin: 0; }

@@ -30,6 +30,7 @@ $path   = rtrim($path, '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'];
 
 $authController = fn() => new AuthController(new UserRepository(Database::pdo()));
+$deckController = fn() => new DeckController(new DeckRepository(Database::pdo()));
 
 try {
     switch ($path) {
@@ -56,7 +57,45 @@ try {
             Auth::requireLogin();
             render('dashboard', ['title' => 'Dashboard', 'user' => Auth::user()]);
             break;
+        
+                case '/decks':
+            Auth::requireLogin();
+            $deckController()->index();
+            break;
 
+        case '/decks/view':
+            Auth::requireLogin();
+            $deckController()->view();
+            break;
+
+        case '/decks/new':
+            Auth::requireLogin();
+            $method === 'POST' ? $deckController()->create() : $deckController()->showNew();
+            break;
+
+        case '/decks/edit':
+            Auth::requireLogin();
+            $method === 'POST' ? $deckController()->edit() : $deckController()->showEdit();
+            break;
+
+        case '/decks/delete':
+            Auth::requireLogin();
+            if ($method !== 'POST') { redirect('/decks'); }
+            $deckController()->delete();
+            break;
+
+        case '/decks/follow':
+            Auth::requireLogin();
+            if ($method !== 'POST') { redirect('/decks'); }
+            $deckController()->follow();
+            break;
+
+        case '/decks/unfollow':
+            Auth::requireLogin();
+            if ($method !== 'POST') { redirect('/decks'); }
+            $deckController()->unfollow();
+            break;
+            
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

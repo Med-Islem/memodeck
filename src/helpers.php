@@ -60,3 +60,18 @@ function render(string $template, array $data = []): void
     require __DIR__ . '/../templates/' . $template . '.php';
     require __DIR__ . '/../templates/layout/footer.php';
 }
+
+/** Show an error page and stop (unknown id, access denied...). */
+function abort(int $code, string $message): never
+{
+    http_response_code($code);
+    render('error', ['title' => 'Error', 'code' => $code, 'message' => $message]);
+    exit;
+}
+
+/** Read a positive integer from $_GET / $_POST. Returns 0 if missing or invalid. */
+function int_param(array $source, string $key): int
+{
+    $v = filter_var($source[$key] ?? null, FILTER_VALIDATE_INT);
+    return ($v === false || $v < 1) ? 0 : $v;
+}
