@@ -1,0 +1,10 @@
+:root { --bg:#f6f7fb; --ink:#1d2433; --brand:#3b5bdb; --card:#fff; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+.site-header { display:flex; justify-content:space-between; align-items:center; padding:1rem; background:var(--brand); }
+.site-header a { color:#fff; text-decoration:none; margin-right:1rem; font-weight:600; }
+main { max-width:960px; margin:1.5rem auto; padding:0 1rem; }
+.flash { padding:.75rem 1rem; border-radius:6px; background:#e7f5ff; }
+.flash-error { background:#ffe3e3; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #ffb703; outline-offset:2px; }
+.site-footer { text-align:center; padding:2rem 1rem; color:#555; }
