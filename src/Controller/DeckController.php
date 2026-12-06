@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 final class DeckController
 {
-    public function __construct(private DeckRepository $decks) {}
+      public function __construct(
+        private DeckRepository $decks,
+        private CardRepository $cards
+    ) {}
 
     private function userId(): int
     {
@@ -96,6 +99,7 @@ final class DeckController
         render('decks/view', [
             'title'     => $deck['title'],
             'deck'      => $deck,
+            'cards'     => $this->cards->listByDeck((int)$deck['id']),
             'isOwner'   => (int)$deck['owner_id'] === $this->userId(),
             'following' => $this->decks->isFollowing($this->userId(), (int)$deck['id']),
         ]);

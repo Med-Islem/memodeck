@@ -47,3 +47,11 @@ form label.checkbox { display: flex; gap: .5rem; align-items: center; font-weigh
 .badge { background: #e7f5ff; padding: .1rem .5rem; border-radius: 99px; font-size: .8rem; }
 .actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
 .actions form { margin: 0; }
+
+.pre { white-space: pre-wrap; word-break: break-word; }
+.table-wrap { overflow-x: auto; }
+.card-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 8px; }
+.card-table th, .card-table td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid #e3e6ee; vertical-align: top; }
+.row-actions { white-space: nowrap; }
+.row-actions form { display: inline; }
+button.link-danger { margin: 0 0 0 .75rem; padding: 0; background: none; color: #c92a2a; text-decoration: underline; }

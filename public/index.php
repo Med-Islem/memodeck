@@ -30,7 +30,8 @@ $path   = rtrim($path, '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'];
 
 $authController = fn() => new AuthController(new UserRepository(Database::pdo()));
-$deckController = fn() => new DeckController(new DeckRepository(Database::pdo()));
+$deckController = fn() => new DeckController(new DeckRepository(Database::pdo()), new CardRepository(Database::pdo()));
+$cardController = fn() => new CardController(new CardRepository(Database::pdo()), new DeckRepository(Database::pdo()));
 
 try {
     switch ($path) {
@@ -95,7 +96,23 @@ try {
             if ($method !== 'POST') { redirect('/decks'); }
             $deckController()->unfollow();
             break;
-            
+        
+                case '/cards/new':
+            Auth::requireLogin();
+            $method === 'POST' ? $cardController()->create() : $cardController()->showNew();
+            break;
+
+        case '/cards/edit':
+            Auth::requireLogin();
+            $method === 'POST' ? $cardController()->edit() : $cardController()->showEdit();
+            break;
+
+        case '/cards/delete':
+            Auth::requireLogin();
+            if ($method !== 'POST') { redirect('/decks'); }
+            $cardController()->delete();
+            break;
+                
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);
