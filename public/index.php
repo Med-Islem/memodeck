@@ -39,6 +39,10 @@ $studyController = fn() => new StudyController(
     new CardRepository(Database::pdo()),
     (int)($config['new_cards_per_day'] ?? 10)
 );
+$dashboardController = fn() => new DashboardController(
+    new ReviewRepository(Database::pdo()),
+    (int)($config['new_cards_per_day'] ?? 10)
+);
 
 try {
     switch ($path) {
@@ -63,10 +67,10 @@ try {
 
         case '/dashboard':
             Auth::requireLogin();
-            render('dashboard', ['title' => 'Dashboard', 'user' => Auth::user()]);
+            $dashboardController()->index();
             break;
         
-                case '/decks':
+        case '/decks':
             Auth::requireLogin();
             $deckController()->index();
             break;

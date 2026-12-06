@@ -114,4 +114,38 @@ final class ReviewRepository
             throw $ex;
         }
     }
+
+        /** Distinct days (Y-m-d) on which the user reviewed at least one card, newest first. */
+    public function reviewDays(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT DISTINCT DATE(reviewed_at) AS day
+             FROM review_log
+             WHERE user_id = ?
+             ORDER BY day DESC
+             LIMIT 400'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** Decks the user follows (and may still see), with due / new / total card counts. */
+    public function followedDecksWithCounts(int $userId, string $today): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT d.id, d.title, d.course,
+                    COUNT(c.id) AS card_count,
+                    COALESCE(SUM(uc.card_id IS NOT NULL AND uc.due_date <= ?), 0) AS due_count,
+                    COALESCE(SUM(c.id IS NOT NULL AND uc.card_id IS NULL), 0)     AS new_count
+             FROM user_decks ud
+             JOIN decks d ON d.id = ud.deck_id AND (d.is_public = 1 OR d.owner_id = ud.user_id)
+             LEFT JOIN cards c       ON c.deck_id = d.id
+             LEFT JOIN user_cards uc ON uc.card_id = c.id AND uc.user_id = ud.user_id
+             WHERE ud.user_id = ?
+             GROUP BY d.id, d.title, d.course
+             ORDER BY d.title'
+        );
+        $stmt->execute([$today, $userId]);
+        return $stmt->fetchAll();
+    }
 }
