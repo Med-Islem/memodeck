@@ -148,4 +148,39 @@ final class ReviewRepository
         $stmt->execute([$today, $userId]);
         return $stmt->fetchAll();
     }
+
+        /** Per followed deck: total / new / learning / mastered cards for this user. */
+    public function deckProgress(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT d.id, d.title, d.course,
+                    COUNT(c.id) AS total,
+                    COALESCE(SUM(c.id IS NOT NULL AND uc.card_id IS NULL), 0)        AS new_count,
+                    COALESCE(SUM(uc.card_id IS NOT NULL AND uc.interval_days < 21), 0) AS learning_count,
+                    COALESCE(SUM(uc.interval_days >= 21), 0)                         AS mastered_count
+             FROM user_decks ud
+             JOIN decks d ON d.id = ud.deck_id AND (d.is_public = 1 OR d.owner_id = ud.user_id)
+             LEFT JOIN cards c       ON c.deck_id = d.id
+             LEFT JOIN user_cards uc ON uc.card_id = c.id AND uc.user_id = ud.user_id
+             WHERE ud.user_id = ?
+             GROUP BY d.id, d.title, d.course
+             ORDER BY d.title'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Per deck: number of ratings and number that were not "Again". */
+    public function retentionByDeck(int $userId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT c.deck_id, COUNT(*) AS total, SUM(rl.rating > 0) AS kept
+             FROM review_log rl
+             JOIN cards c ON c.id = rl.card_id
+             WHERE rl.user_id = ?
+             GROUP BY c.deck_id'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_UNIQUE);   // indexed by deck_id
+    }
 }

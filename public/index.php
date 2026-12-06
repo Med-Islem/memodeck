@@ -43,6 +43,8 @@ $dashboardController = fn() => new DashboardController(
     new ReviewRepository(Database::pdo()),
     (int)($config['new_cards_per_day'] ?? 10)
 );
+$statsController   = fn() => new StatsController(new ReviewRepository(Database::pdo()));
+$profileController = fn() => new ProfileController(new UserRepository(Database::pdo()));
 
 try {
     switch ($path) {
@@ -135,6 +137,16 @@ try {
             $studyController()->rate();
             break;
         
+        case '/stats':
+            Auth::requireLogin();
+            $statsController()->index();
+            break;
+
+        case '/profile':
+            Auth::requireLogin();
+            $method === 'POST' ? $profileController()->update() : $profileController()->show();
+            break;
+            
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

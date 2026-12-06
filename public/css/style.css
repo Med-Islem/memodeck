@@ -78,3 +78,8 @@ kbd { background: rgba(0,0,0,.15); border-radius: 4px; padding: 0 .35rem; font-s
 .stat-value { font-size: 2rem; font-weight: 700; color: var(--brand); line-height: 1.1; }
 .stat-label { font-weight: 600; }
 .stat-detail { color: #555; font-size: .9rem; }
+
+.progress { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #e9ecef; margin: .5rem 0; }
+.seg-new    { background: #adb5bd; }
+.seg-learn  { background: #f59f00; }
+.seg-master { background: #2b8a3e; }

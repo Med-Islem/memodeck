@@ -14,6 +14,8 @@
       <a href="/dashboard">Dashboard</a>
       <a href="/decks">Decks</a>
       <a href="/study">Study</a>
+      <a href="/stats">Stats</a>
+      <a href="/profile">Profile</a>
       <form method="post" action="/logout" class="inline-form">
         <?= csrf_field() ?>
         <button type="submit" class="link-button">Log out (<?= e(Auth::user()['name']) ?>)</button>

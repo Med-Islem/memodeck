@@ -31,4 +31,16 @@ final class UserRepository
         $stmt->execute([$name, $email, $passwordHash]);
         return (int)$this->pdo->lastInsertId();
     }
+
+        public function updateName(int $id, string $name): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET name = ? WHERE id = ?');
+        $stmt->execute([$name, $id]);
+    }
+
+    public function updatePasswordHash(int $id, string $hash): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+        $stmt->execute([$hash, $id]);
+    }
 }

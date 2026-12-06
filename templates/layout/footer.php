@@ -1,6 +1,6 @@
 </main>
 <footer class="site-footer">
-  <p>MemoDeck · iTeam University</p>
+  <p>MemoDeck · Mohamed Islem</p>
 </footer>
 <script src="/js/app.js" defer></script>
 <script src="/js/validate.js" defer></script>

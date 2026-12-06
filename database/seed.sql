@@ -1,0 +1,122 @@
+-- MemoDeck seed data. Import AFTER schema.sql.
+-- Demo password for ALL accounts: Password123!
+-- Dates are relative to the day you import this file, so streaks and due cards always look realistic.
+USE memodeck;
+
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+(1, 'Admin MemoDeck', 'admin@memodeck.test', '$2y$10$GJC1XnKhESL29oCWpTrE1.yb6W7JQH3vEocUaejsoU6KeYqDvvySC', 'admin'),
+(2, 'Mme Ben Salah (Teacher)', 'teacher@memodeck.test', '$2y$10$GJC1XnKhESL29oCWpTrE1.yb6W7JQH3vEocUaejsoU6KeYqDvvySC', 'teacher'),
+(3, 'Sara Trabelsi', 'sara@memodeck.test', '$2y$10$GJC1XnKhESL29oCWpTrE1.yb6W7JQH3vEocUaejsoU6KeYqDvvySC', 'student'),
+(4, 'Amine Gharbi', 'amine@memodeck.test', '$2y$10$GJC1XnKhESL29oCWpTrE1.yb6W7JQH3vEocUaejsoU6KeYqDvvySC', 'student'),
+(5, 'Yasmine Jlassi', 'yasmine@memodeck.test', '$2y$10$GJC1XnKhESL29oCWpTrE1.yb6W7JQH3vEocUaejsoU6KeYqDvvySC', 'student');
+
+INSERT INTO decks (id, owner_id, title, course, description, is_public) VALUES
+(1, 2, 'HTML & CSS Basics', 'Web Development', 'Core HTML5 and CSS3 concepts for the exam.', 1),
+(2, 2, 'SQL Essentials', 'Databases', 'Queries, joins and keys.', 1),
+(3, 4, 'PHP Fundamentals', 'Web Development', 'PHP 8 syntax and security basics, by Amine.', 1),
+(4, 4, 'Amine''s private notes', 'Web Development', 'Private deck: only the owner can see it.', 0);
+
+INSERT INTO cards (id, deck_id, front, back) VALUES
+(1, 1, 'Which HTML element defines the main content of a page?', '<main>'),
+(2, 1, 'What does CSS stand for?', 'Cascading Style Sheets'),
+(3, 1, 'Which attribute links a <label> to an input?', 'for (matching the input''s id)'),
+(4, 1, 'Which CSS property creates a flexible one-dimensional layout?', 'display: flex'),
+(5, 1, 'What does the viewport meta tag do?', 'Makes the page scale correctly on mobile screens.'),
+(6, 1, 'What is the CSS box model, from inside to outside?', 'Content, padding, border, margin.'),
+(7, 1, 'Which tag is used for the largest heading?', '<h1>'),
+(8, 1, 'What does a mobile-first stylesheet start with?', 'Base styles for small screens, then min-width media queries for larger ones.'),
+(9, 1, 'Which CSS function lets you use a variable?', 'var(--name)'),
+(10, 1, 'What is a semantic element? Give two examples.', 'An element that describes its meaning, e.g. <header> and <nav>.'),
+(11, 2, 'What does a PRIMARY KEY guarantee?', 'Each row is unique and not NULL.'),
+(12, 2, 'What does a FOREIGN KEY do?', 'Links a column to the primary key of another table.'),
+(13, 2, 'Which JOIN keeps all rows from the left table?', 'LEFT JOIN'),
+(14, 2, 'Which clause filters rows before grouping?', 'WHERE'),
+(15, 2, 'Which clause filters groups after GROUP BY?', 'HAVING'),
+(16, 2, 'What does ON DELETE CASCADE do?', 'Deletes child rows automatically when the parent row is deleted.'),
+(17, 2, 'How do you count the rows of a table?', 'SELECT COUNT(*) FROM table'),
+(18, 2, 'Why use an index on a column?', 'To make searches and joins on that column faster.'),
+(19, 2, 'What is a prepared statement?', 'A query sent with placeholders, with the data sent separately, which prevents SQL injection.'),
+(20, 2, 'What does UNIQUE on a column enforce?', 'No two rows may have the same value in that column.'),
+(21, 3, 'Which function hashes a password in PHP?', 'password_hash()'),
+(22, 3, 'Which function checks a password against a hash?', 'password_verify()'),
+(23, 3, 'How do you prevent XSS when printing user data?', 'Escape it with htmlspecialchars().'),
+(24, 3, 'What does PDO stand for?', 'PHP Data Objects'),
+(25, 3, 'Which function regenerates the session id after login?', 'session_regenerate_id(true)'),
+(26, 3, 'What does declare(strict_types=1) do?', 'Makes PHP enforce scalar type declarations strictly.'),
+(27, 3, 'What is CSRF?', 'An attack that makes a logged-in user''s browser send an unwanted request.'),
+(28, 3, 'Which superglobal holds form data sent with POST?', '$_POST'),
+(29, 3, 'What does the null coalescing operator ?? do?', 'Returns the left value if it exists and is not null, otherwise the right value.'),
+(30, 3, 'Which function sends an HTTP header such as a redirect?', 'header()'),
+(31, 4, 'Private card 1: where is config.php stored?', 'In the project root, ignored by Git.'),
+(32, 4, 'Private card 2: what are the four security rules?', 'Escape output, hash passwords, check session and ownership, prepared statements.');
+
+INSERT INTO user_decks (user_id, deck_id) VALUES
+(2, 1),
+(2, 2),
+(3, 1),
+(3, 2),
+(3, 3),
+(4, 1),
+(4, 3),
+(4, 4),
+(5, 1),
+(5, 3);
+
+-- SM-2 state per student and card (computed by replaying the reviews below)
+INSERT INTO user_cards (user_id, card_id, repetitions, interval_days, ease_factor, due_date, last_reviewed_at) VALUES
+(3, 1, 2, 6, 2.50, DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 5 DAY), INTERVAL 9 HOUR)),
+(3, 2, 3, 15, 2.50, DATE_ADD(CURDATE(), INTERVAL 11 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 9 HOUR)),
+(3, 3, 2, 6, 2.36, DATE_ADD(CURDATE(), INTERVAL 2 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 9 HOUR)),
+(3, 4, 2, 6, 1.70, DATE_ADD(CURDATE(), INTERVAL 3 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(3, 5, 1, 1, 2.60, DATE_ADD(CURDATE(), INTERVAL -3 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 9 HOUR)),
+(3, 6, 2, 6, 2.50, DATE_ADD(CURDATE(), INTERVAL 3 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(3, 11, 2, 6, 2.60, DATE_ADD(CURDATE(), INTERVAL 4 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 9 HOUR)),
+(3, 12, 1, 1, 2.50, DATE_ADD(CURDATE(), INTERVAL -2 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(3, 13, 1, 1, 1.70, DATE_ADD(CURDATE(), INTERVAL 0 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(3, 14, 2, 6, 2.50, DATE_ADD(CURDATE(), INTERVAL 5 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(3, 21, 1, 1, 2.50, DATE_ADD(CURDATE(), INTERVAL 0 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(3, 22, 1, 1, 2.36, DATE_ADD(CURDATE(), INTERVAL 0 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(4, 1, 2, 6, 2.50, DATE_ADD(CURDATE(), INTERVAL 5 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(4, 2, 1, 1, 2.60, DATE_ADD(CURDATE(), INTERVAL -1 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 9 HOUR)),
+(4, 3, 0, 1, 1.70, DATE_ADD(CURDATE(), INTERVAL 0 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(4, 21, 2, 6, 2.50, DATE_ADD(CURDATE(), INTERVAL 6 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 9 HOUR)),
+(4, 22, 1, 1, 2.50, DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 9 HOUR)),
+(4, 23, 1, 1, 2.60, DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 9 HOUR)),
+(5, 1, 1, 1, 2.36, DATE_ADD(CURDATE(), INTERVAL -2 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(5, 21, 1, 1, 2.50, DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 9 HOUR)),
+(5, 24, 1, 1, 2.50, DATE_ADD(CURDATE(), INTERVAL 0 DAY), DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR));
+
+INSERT INTO review_log (user_id, card_id, rating, reviewed_at) VALUES
+(3, 1, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 6 DAY), INTERVAL 9 HOUR)),
+(3, 2, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 6 DAY), INTERVAL 19 HOUR)),
+(3, 1, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 5 DAY), INTERVAL 14 HOUR)),
+(3, 2, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 5 DAY), INTERVAL 11 HOUR)),
+(3, 3, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 5 DAY), INTERVAL 14 HOUR)),
+(3, 4, 0, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 5 DAY), INTERVAL 11 HOUR)),
+(3, 2, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 9 HOUR)),
+(3, 3, 3, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 19 HOUR)),
+(3, 4, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 9 HOUR)),
+(3, 5, 5, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 19 HOUR)),
+(3, 6, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 4 DAY), INTERVAL 11 HOUR)),
+(3, 4, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 14 HOUR)),
+(3, 6, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(3, 11, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 14 HOUR)),
+(3, 12, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 11 HOUR)),
+(5, 1, 3, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 3 DAY), INTERVAL 9 HOUR)),
+(3, 11, 5, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 19 HOUR)),
+(3, 13, 0, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 9 HOUR)),
+(3, 14, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 19 HOUR)),
+(4, 1, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 9 HOUR)),
+(4, 2, 5, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 2 DAY), INTERVAL 19 HOUR)),
+(3, 13, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 14 HOUR)),
+(3, 14, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 11 HOUR)),
+(3, 21, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(3, 22, 3, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 14 HOUR)),
+(4, 1, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 14 HOUR)),
+(4, 3, 0, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 11 HOUR)),
+(4, 21, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 9 HOUR)),
+(5, 24, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL 19 HOUR)),
+(4, 21, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 14 HOUR)),
+(4, 22, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 19 HOUR)),
+(4, 23, 5, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 11 HOUR)),
+(5, 21, 4, DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 0 DAY), INTERVAL 14 HOUR));
