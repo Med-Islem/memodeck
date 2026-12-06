@@ -60,11 +60,11 @@ CREATE TABLE user_cards (
 CREATE TABLE review_log (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id     INT UNSIGNED NOT NULL,
-  card_id     INT UNSIGNED NOT NULL,
+  card_id     INT UNSIGNED NULL,
   rating      TINYINT NOT NULL,
   reviewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE,
+  FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE SET NULL,
   INDEX idx_log_user_date (user_id, reviewed_at),
   INDEX idx_log_card (card_id)
 ) ENGINE=InnoDB;

@@ -63,7 +63,7 @@ final class ReviewRepository
         $stmt = $this->pdo->prepare(
             'SELECT COUNT(*) FROM (
                  SELECT card_id FROM review_log
-                 WHERE user_id = ?
+                 WHERE user_id = ? AND card_id IS NOT NULL
                  GROUP BY card_id
                  HAVING MIN(reviewed_at) >= ?
              ) AS first_reviews'
