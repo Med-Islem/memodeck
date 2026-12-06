@@ -11,6 +11,7 @@
   <div class="actions">
     <?php if ($isOwner): ?>
       <a class="button" href="/cards/new?deck_id=<?= e($deck['id']) ?>">Add card</a>
+      <a class="button secondary" href="/cards/import?deck_id=<?= e($deck['id']) ?>">Import CSV</a>
       <a class="button secondary" href="/decks/edit?id=<?= e($deck['id']) ?>">Edit deck</a>
       <form method="post" action="/decks/delete" data-confirm="Delete this deck and all its cards?">
         <?= csrf_field() ?>

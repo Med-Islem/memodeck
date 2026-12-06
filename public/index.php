@@ -9,7 +9,9 @@ if (PHP_SAPI === 'cli-server') {
         return false;
     }
 }
-
+header('X-Content-Type-Options: nosniff');   // browsers must not guess file types
+header('X-Frame-Options: DENY');             // the site cannot be embedded in another page
+header('Referrer-Policy: same-origin');      // no URL leaks to other sites
 // Load classes automatically from src/, src/Repository/, src/Controller/.
 spl_autoload_register(function (string $class): void {
     foreach (['src/', 'src/Repository/', 'src/Controller/'] as $dir) {
@@ -156,7 +158,12 @@ try {
             }
             $apiController()->review();
             break;
-            
+        
+        case '/cards/import':
+            Auth::requireLogin();
+            $method === 'POST' ? $cardController()->import() : $cardController()->showImport();
+            break;
+                
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

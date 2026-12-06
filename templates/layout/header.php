@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="logo" href="/">MemoDeck</a>
   <nav>
@@ -26,7 +27,7 @@
     <?php endif; ?>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <?php foreach (take_flashes() as $f): ?>
   <p class="flash flash-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></p>
 <?php endforeach; ?>

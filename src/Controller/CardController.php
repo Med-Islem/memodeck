@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 final class CardController
 {
+    private const IMPORT_MAX_BYTES   = 204800;   // 200 KB
+    private const IMPORT_MAX_CARDS   = 500;
+    private const IMPORT_SHOW_SKIPPED = 20;
     public function __construct(
         private CardRepository $cards,
         private DeckRepository $decks
@@ -136,5 +139,147 @@ final class CardController
         $this->cards->delete((int)$card['id']);
         flash('success', 'Card deleted.');
         redirect('/decks/view?id=' . (int)$card['deck_id']);
+    }
+
+        /* ---------- CSV import (F15) ---------- */
+
+    public function showImport(array $errors = []): void
+    {
+        $deck   = $this->ownedDeck(int_param($_GET, 'deck_id'));
+        $report = $_SESSION['import_report'] ?? null;
+        unset($_SESSION['import_report']);          // shown once
+
+        render('cards/import', [
+            'title'  => 'Import cards',
+            'deck'   => $deck,
+            'errors' => $errors,
+            'report' => $report,
+        ]);
+    }
+
+    public function import(): void
+    {
+        csrf_check();
+        $deck = $this->ownedDeck(int_param($_GET, 'deck_id'));   // ownership first
+
+        $file  = $_FILES['csv'] ?? null;
+        $error = $this->uploadError($file);
+        if ($error !== null) {
+            http_response_code(422);
+            $this->showImport([$error]);
+            return;
+        }
+
+        [$rows, $skipped] = $this->parseCsv((string)$file['tmp_name']);
+
+        if (!$rows) {
+            $errors = ['No valid cards were found in this file. Check the format below.'];
+            foreach (array_slice($skipped, 0, 5) as $s) {
+                $errors[] = 'Row ' . $s['row'] . ': ' . $s['reason'];
+            }
+            http_response_code(422);
+            $this->showImport($errors);
+            return;
+        }
+
+        $this->cards->createMany((int)$deck['id'], $rows);
+
+        $_SESSION['import_report'] = [
+            'imported'      => count($rows),
+            'skipped_total' => count($skipped),
+            'skipped'       => array_slice($skipped, 0, self::IMPORT_SHOW_SKIPPED),
+        ];
+        redirect('/cards/import?deck_id=' . (int)$deck['id']);
+    }
+
+    /** Returns an error message, or null if the upload is acceptable. */
+    private function uploadError(mixed $file): ?string
+    {
+        if (!is_array($file)) {
+            return 'Please choose a CSV file to upload.';
+        }
+
+        switch ($file['error'] ?? UPLOAD_ERR_NO_FILE) {
+            case UPLOAD_ERR_OK:
+                break;
+            case UPLOAD_ERR_NO_FILE:
+                return 'Please choose a CSV file to upload.';
+            case UPLOAD_ERR_INI_SIZE:
+            case UPLOAD_ERR_FORM_SIZE:
+                return 'The file is too large (200 KB maximum).';
+            default:
+                return 'The upload failed. Please try again.';
+        }
+
+        if ((int)$file['size'] > self::IMPORT_MAX_BYTES) {
+            return 'The file is too large (200 KB maximum).';
+        }
+        if (strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION)) !== 'csv') {
+            return 'The file must have the .csv extension.';
+        }
+        if (!is_uploaded_file((string)$file['tmp_name'])) {
+            return 'The upload failed. Please try again.';
+        }
+        return null;
+    }
+
+    /**
+     * Reads a CSV file. Returns [valid rows, skipped rows].
+     * Valid rows:   [[front, back], ...]
+     * Skipped rows: [['row' => 3, 'reason' => '...'], ...]
+     */
+    private function parseCsv(string $path): array
+    {
+        $raw = file_get_contents($path);
+        if ($raw === false) {
+            return [[], [['row' => 0, 'reason' => 'The file could not be read.']]];
+        }
+
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);          // UTF-8 byte order mark (Excel)
+        if (!mb_check_encoding($raw, 'UTF-8')) {
+            $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1252');   // Excel on Windows
+        }
+
+        // The separator is whichever of ; or , is more frequent on the first line.
+        $firstLine = (string)strtok($raw, "\n");
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+
+        $handle = fopen('php://temp', 'r+');
+        fwrite($handle, $raw);
+        rewind($handle);
+
+        $rows    = [];
+        $skipped = [];
+        $row     = 0;
+
+        while (($cols = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
+            $row++;
+            if ($cols === [null]) {
+                continue;                                           // blank line
+            }
+
+            $front = trim(str_replace("\r\n", "\n", (string)($cols[0] ?? '')));
+            $back  = trim(str_replace("\r\n", "\n", (string)($cols[1] ?? '')));
+
+            if ($row === 1 && mb_strtolower($front) === 'front' && mb_strtolower($back) === 'back') {
+                continue;                                           // header row
+            }
+            if ($front === '' || $back === '') {
+                $skipped[] = ['row' => $row, 'reason' => 'the front or the back is empty'];
+                continue;
+            }
+            if (mb_strlen($front) > 500 || mb_strlen($back) > 500) {
+                $skipped[] = ['row' => $row, 'reason' => 'longer than 500 characters'];
+                continue;
+            }
+            if (count($rows) >= self::IMPORT_MAX_CARDS) {
+                $skipped[] = ['row' => $row, 'reason' => 'import limit reached (' . self::IMPORT_MAX_CARDS . ' cards at a time)'];
+                break;
+            }
+            $rows[] = [$front, $back];
+        }
+
+        fclose($handle);
+        return [$rows, $skipped];
     }
 }

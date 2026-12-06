@@ -66,4 +66,21 @@ final class CardRepository
         $stmt->execute([$userId, $userId, $cardId, $userId]);
         return $stmt->fetch() ?: null;
     }
+
+        /** Inserts many cards in one transaction. $rows = [[front, back], ...] */
+    public function createMany(int $deckId, array $rows): int
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare('INSERT INTO cards (deck_id, front, back) VALUES (?, ?, ?)');
+            foreach ($rows as [$front, $back]) {
+                $stmt->execute([$deckId, $front, $back]);
+            }
+            $this->pdo->commit();
+            return count($rows);
+        } catch (Throwable $ex) {
+            $this->pdo->rollBack();
+            throw $ex;
+        }
+    }
 }
