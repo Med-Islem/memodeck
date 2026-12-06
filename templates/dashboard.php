@@ -28,6 +28,39 @@
     <?php endif; ?>
   </p>
 
+  <h2>Reviews in the last 14 days</h2>
+
+  <?php if ($activityTotal === 0): ?>
+    <p>No reviews in the last 14 days yet. Study a few cards and your chart will appear here.</p>
+  <?php else: ?>
+    <figure class="chart">
+      <div id="activity-chart" data-points="<?= e(json_encode($activity, JSON_THROW_ON_ERROR)) ?>"></div>
+      <figcaption class="meta">
+        <?= e($activityTotal) ?> review(s) in total. The last bar is today.
+      </figcaption>
+
+      <details class="chart-table">
+        <summary>View the data as a table</summary>
+        <div class="table-wrap">
+          <table class="card-table">
+            <caption class="sr-only">Reviews per day over the last 14 days</caption>
+            <thead>
+              <tr><th scope="col">Day</th><th scope="col">Reviews</th></tr>
+            </thead>
+            <tbody>
+              <?php foreach (array_reverse($activity) as $a): ?>
+                <tr>
+                  <td><?= e($a['full']) ?><?= $a['today'] ? ' (today)' : '' ?></td>
+                  <td><?= e($a['count']) ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  <?php endif; ?>
+  
   <h2>My decks</h2>
   <?php if (!$decks): ?>
     <p>You don't follow any deck yet. <a href="/decks/new">Create one</a> or

@@ -183,4 +183,24 @@ final class ReviewRepository
         $stmt->execute([$userId]);
         return $stmt->fetchAll(PDO::FETCH_UNIQUE);   // indexed by deck_id
     }
+
+        /**
+     * Number of ratings per day for the last $days days, today included.
+     * Returns ['Y-m-d' => count]; days without reviews are simply absent.
+     */
+    public function reviewsPerDay(int $userId, string $today, int $days = 14): array
+    {
+        $start = (new DateTimeImmutable($today))
+            ->modify('-' . ($days - 1) . ' days')
+            ->format('Y-m-d 00:00:00');
+
+        $stmt = $this->pdo->prepare(
+            'SELECT DATE(reviewed_at) AS day, COUNT(*) AS n
+             FROM review_log
+             WHERE user_id = ? AND reviewed_at >= ?
+             GROUP BY DATE(reviewed_at)'
+        );
+        $stmt->execute([$userId, $start]);
+        return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);   // 'day' => n
+    }
 }

@@ -71,4 +71,4 @@ A card has no `user_cards` row until its first review: "no row" means "new card"
 ## Advanced options done
 
 1. fetch + JSON study endpoint (`POST /api/review`, no page reload)
-
+2. Hand-drawn SVG bar chart of reviews over the last 14 days (dashboard), with a data table as a text alternative
