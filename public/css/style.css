@@ -55,3 +55,19 @@ form label.checkbox { display: flex; gap: .5rem; align-items: center; font-weigh
 .row-actions { white-space: nowrap; }
 .row-actions form { display: inline; }
 button.link-danger { margin: 0 0 0 .75rem; padding: 0; background: none; color: #c92a2a; text-decoration: underline; }
+
+.study { max-width: 640px; margin: 0 auto; }
+.study-card { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.study-card h1 { font-size: 1.5rem; margin: .5rem 0 1.5rem; }
+.answer-text { font-size: 1.15rem; }
+.study-card:focus-within { outline: none; }
+#answer:focus { outline: none; }
+.rating { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-top: 1rem; }
+@media (min-width: 520px) { .rating { grid-template-columns: repeat(4, 1fr); } }
+.rating button { margin: 0; padding: .9rem .5rem; color: #fff; }
+.r-again { background: #c92a2a; }
+.r-hard  { background: #e8590c; }
+.r-good  { background: #2b8a3e; }
+.r-easy  { background: #1971c2; }
+kbd { background: rgba(0,0,0,.15); border-radius: 4px; padding: 0 .35rem; font-size: .8em; }
+#reveal { width: 100%; padding: 1rem; }

@@ -1,8 +1,9 @@
-// Browser validation: HTML5 attributes handle required/email/minlength.
-// This script adds the one check HTML5 cannot do: password confirmation.
-const form = document.getElementById('register-form');
+(() => {
+  // Browser validation: HTML5 attributes handle required/email/minlength.
+  // This script adds the one check HTML5 cannot do: password confirmation.
+  const form = document.getElementById('register-form');
+  if (!form) return;
 
-if (form) {
   const password = form.elements['password'];
   const confirm  = form.elements['password_confirm'];
 
@@ -14,4 +15,4 @@ if (form) {
 
   password.addEventListener('input', checkMatch);
   confirm.addEventListener('input', checkMatch);
-}
+})();

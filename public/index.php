@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+date_default_timezone_set('Africa/Tunis');   
 
 // PHP built-in server: let it serve real files (css, js) directly.
 if (PHP_SAPI === 'cli-server') {
@@ -24,6 +25,7 @@ session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 require __DIR__ . '/../src/helpers.php';
+$config = require __DIR__ . '/../config.php';
 
 $path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path   = rtrim($path, '/') ?: '/';
@@ -32,6 +34,11 @@ $method = $_SERVER['REQUEST_METHOD'];
 $authController = fn() => new AuthController(new UserRepository(Database::pdo()));
 $deckController = fn() => new DeckController(new DeckRepository(Database::pdo()), new CardRepository(Database::pdo()));
 $cardController = fn() => new CardController(new CardRepository(Database::pdo()), new DeckRepository(Database::pdo()));
+$studyController = fn() => new StudyController(
+    new ReviewRepository(Database::pdo()),
+    new CardRepository(Database::pdo()),
+    (int)($config['new_cards_per_day'] ?? 10)
+);
 
 try {
     switch ($path) {
@@ -112,7 +119,18 @@ try {
             if ($method !== 'POST') { redirect('/decks'); }
             $cardController()->delete();
             break;
-                
+        
+        case '/study':
+            Auth::requireLogin();
+            $studyController()->index();
+            break;
+
+        case '/study/rate':
+            Auth::requireLogin();
+            if ($method !== 'POST') { redirect('/study'); }
+            $studyController()->rate();
+            break;
+        
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

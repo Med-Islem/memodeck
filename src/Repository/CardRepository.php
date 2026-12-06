@@ -46,4 +46,24 @@ final class CardRepository
         $stmt = $this->pdo->prepare('DELETE FROM cards WHERE id = ?');
         $stmt->execute([$id]);   // user_cards and review_log rows go with it (CASCADE)
     }
+
+        /**
+     * A card the user is allowed to study, with their current SM-2 state.
+     * Returns null if the card doesn't exist OR the user has no access to it.
+     */
+    public function findForUser(int $userId, int $cardId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT c.id, c.front, c.back, d.title AS deck_title,
+                    uc.repetitions, uc.interval_days, uc.ease_factor, uc.due_date,
+                    (uc.card_id IS NULL) AS is_new
+             FROM cards c
+             JOIN decks d       ON d.id = c.deck_id
+             JOIN user_decks ud ON ud.deck_id = d.id AND ud.user_id = ?
+             LEFT JOIN user_cards uc ON uc.card_id = c.id AND uc.user_id = ?
+             WHERE c.id = ? AND (d.is_public = 1 OR d.owner_id = ?)'
+        );
+        $stmt->execute([$userId, $userId, $cardId, $userId]);
+        return $stmt->fetch() ?: null;
+    }
 }
