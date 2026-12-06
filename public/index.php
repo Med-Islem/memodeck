@@ -34,11 +34,13 @@ $method = $_SERVER['REQUEST_METHOD'];
 $authController = fn() => new AuthController(new UserRepository(Database::pdo()));
 $deckController = fn() => new DeckController(new DeckRepository(Database::pdo()), new CardRepository(Database::pdo()));
 $cardController = fn() => new CardController(new CardRepository(Database::pdo()), new DeckRepository(Database::pdo()));
-$studyController = fn() => new StudyController(
+$studyService    = fn() => new StudyService(
     new ReviewRepository(Database::pdo()),
     new CardRepository(Database::pdo()),
     (int)($config['new_cards_per_day'] ?? 10)
 );
+$studyController = fn() => new StudyController($studyService());
+$apiController   = fn() => new ApiController($studyService());
 $dashboardController = fn() => new DashboardController(
     new ReviewRepository(Database::pdo()),
     (int)($config['new_cards_per_day'] ?? 10)
@@ -146,6 +148,14 @@ try {
             Auth::requireLogin();
             $method === 'POST' ? $profileController()->update() : $profileController()->show();
             break;
+         
+        case '/api/review':
+            if ($method !== 'POST') {
+                header('Allow: POST');
+                json_response(['ok' => false, 'error' => 'Method not allowed.'], 405);
+            }
+            $apiController()->review();
+            break;
             
         default:
             http_response_code(404);
@@ -153,6 +163,11 @@ try {
     }
 } catch (Throwable $ex) {
     error_log($ex->getMessage());
+
+    if (str_starts_with($path, '/api/')) {
+        json_response(['ok' => false, 'error' => 'Server error. Please try again.'], 500);
+    }
+
     http_response_code(500);
     render('error', [
         'title'   => 'Error',

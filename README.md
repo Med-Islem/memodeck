@@ -58,7 +58,7 @@ A card has no `user_cards` row until its first review: "no row" means "new card"
 
 ## Request path: "The student clicks Good on a card"
 
-`study.js` reveals the answer and the student clicks **Good** (or presses `3`) -> the browser submits the form `POST /study/rate` with the card id, the rating and the CSRF token -> `public/index.php` routes to `StudyController::rate()` -> `Auth::requireLogin()` checks the session -> `csrf_check()` validates the token -> `CardRepository::findForUser()` checks that the card is in a deck the user follows and may see -> `Sm2::next()` computes the new state from the state stored in the database -> `ReviewRepository::saveReview()` updates `user_cards` and inserts into `review_log` in one transaction, through prepared statements -> the controller redirects to `/study`, which shows the next due card.
+`study.js` listens to the click (or the key `3`) -> `fetch` POST `/api/review` with the card id, the rating and the CSRF token -> `public/index.php` routes to `ApiController::review()` -> `Auth::check()` verifies the session -> `csrf_valid()` verifies the token -> `StudyService::rate()` calls `CardRepository::findForUser()` to check that the card is in a deck the user follows and may see -> `Sm2::next()` computes the new state from the state stored in the database -> `ReviewRepository::saveReview()` updates `user_cards` and inserts into `review_log` in one transaction, through prepared statements -> the controller returns JSON containing the next card and the counters -> `study.js` updates the DOM without reloading the page
 
 ## Security
 
@@ -70,4 +70,5 @@ A card has no `user_cards` row until its first review: "no row" means "new card"
 
 ## Advanced options done
 
-None yet.
+1. fetch + JSON study endpoint (`POST /api/review`, no page reload)
+

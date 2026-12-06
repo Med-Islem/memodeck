@@ -28,10 +28,17 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
-function csrf_check(): void
+/** True if the CSRF token sent with the request matches the session's token. */
+function csrf_valid(): bool
 {
     $sent = $_POST['csrf'] ?? '';
-    if (!is_string($sent) || !hash_equals($_SESSION['csrf'] ?? '', $sent)) {
+    return is_string($sent) && hash_equals($_SESSION['csrf'] ?? '', $sent);
+}
+
+/** For HTML forms: stop with a 403 page if the token is wrong. */
+function csrf_check(): void
+{
+    if (!csrf_valid()) {
         http_response_code(403);
         exit('Invalid request (CSRF).');
     }
@@ -74,4 +81,14 @@ function int_param(array $source, string $key): int
 {
     $v = filter_var($source[$key] ?? null, FILTER_VALIDATE_INT);
     return ($v === false || $v < 1) ? 0 : $v;
+}
+
+/** Send a JSON response and stop. Used by the /api/* endpoints. */
+function json_response(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+    exit;
 }
