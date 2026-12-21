@@ -1,5 +1,6 @@
-<section class="narrow">
-  <h1>Log in</h1>
+<section class="narrow auth" data-enter>
+  <h1>Welcome back</h1>
+  <p class="lead">Your next cards are waiting.</p>
 
   <?php if (!empty($errors)): ?>
     <ul class="errors" role="alert">
@@ -13,15 +14,13 @@
     <?= csrf_field() ?>
 
     <label for="email">Email</label>
-    <input type="email" id="email" name="email" value="<?= e($email) ?>"
-           required autocomplete="email">
+    <input type="email" id="email" name="email" value="<?= e($email) ?>" required autocomplete="email">
 
     <label for="password">Password</label>
-    <input type="password" id="password" name="password"
-           required autocomplete="current-password">
+    <input type="password" id="password" name="password" required autocomplete="current-password">
 
     <button type="submit">Log in</button>
   </form>
 
-  <p>No account yet? <a href="/register">Register</a></p>
+  <p class="switch">No account yet? <a href="/register">Create one</a></p>
 </section>

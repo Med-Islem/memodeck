@@ -1,14 +1,14 @@
 <section class="study">
-  <p class="meta">
-    Due: <span id="stat-due"><?= e($dueCount) ?></span> ·
-    New: <span id="stat-new"><?= e($newCount) ?></span> ·
-    Reviewed today: <span id="stat-reviewed"><?= e($reviewed) ?></span>
-  </p>
+  <ul class="study-bar" aria-label="Today">
+    <li>Due <b id="stat-due"><?= e($dueCount) ?></b></li>
+    <li>New <b id="stat-new"><?= e($newCount) ?></b></li>
+    <li>Done today <b id="stat-reviewed"><?= e($reviewed) ?></b></li>
+  </ul>
 
   <p id="study-error" class="errors" role="alert" hidden></p>
   <p id="study-status" class="sr-only" role="status"></p>
 
-  <article class="study-card" id="study-card">
+  <article class="study-card enter" id="study-card">
     <p class="meta">
       <span id="deck-title"><?= e($card['deck_title']) ?></span>
       <span class="badge" id="new-badge" <?= $card['is_new'] ? '' : 'hidden' ?>>New</span>
@@ -35,13 +35,16 @@
     </div>
   </article>
 
-  <article class="study-card" id="done-panel" tabindex="-1" hidden>
-    <h1>You're done for today 🎉</h1>
+  <article class="study-card done" id="done-panel" tabindex="-1" hidden>
+    <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="none" stroke="var(--good)" stroke-width="4"/><path d="M24 39l10 10 19-21" fill="none" stroke="var(--good)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>You're done for today</h1>
     <p id="done-reviewed"></p>
     <p id="done-waiting" hidden></p>
-    <p class="actions">
+    <p class="actions center">
       <a class="button" href="/decks">Browse decks</a>
       <a class="button secondary" href="/dashboard">Dashboard</a>
     </p>
   </article>
+
+  <p class="study-hint">Space shows the answer. 1 to 4 rate it.</p>
 </section>

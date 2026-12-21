@@ -53,7 +53,7 @@ $profileController = fn() => new ProfileController(new UserRepository(Database::
 try {
     switch ($path) {
         case '/':
-            render('home', ['title' => 'Home']);
+            render('home', ['title' => 'Home', 'scripts' => ['home.js']]);
             break;
 
         case '/register':

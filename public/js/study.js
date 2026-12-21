@@ -19,6 +19,7 @@
     status:     document.getElementById('study-status'),
     doneCount:  document.getElementById('done-reviewed'),
     doneWait:   document.getElementById('done-waiting'),
+    hint:       document.querySelector('.study-hint'),
   };
   const ratingButtons = form.querySelectorAll('button[name="rating"]');
   const keys = { '1': 'again', '2': 'hard', '3': 'good', '4': 'easy' };
@@ -68,12 +69,19 @@
     revealed = false;
     answer.hidden = true;
     reveal.hidden = false;
+
+    // Replay the entrance animation for the new card.
+    card.classList.remove('enter');
+    void card.offsetWidth;
+    card.classList.add('enter');
+
     reveal.focus();
   }
 
   function showDone(data) {
     card.hidden = true;
     done.hidden = false;
+    if (el.hint) el.hint.hidden = true;
 
     el.doneCount.textContent = data.reviewed > 0
       ? 'You reviewed ' + data.reviewed + ' card(s) today.'
@@ -87,6 +95,9 @@
     } else {
       el.doneWait.hidden = true;
     }
+    done.classList.remove('enter');
+    void done.offsetWidth;
+    done.classList.add('enter');
     done.focus();
   }
 
@@ -150,6 +161,9 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const t = event.target;
+    // Leave the keys alone while the person is using a control outside the card (menu, links, form fields).
+    if (t instanceof HTMLElement && t.closest('a, button, input, textarea, select, summary') && !t.closest('#study-card')) return;
 
     if (event.code === 'Space') {
       event.preventDefault();                     // stop the page from scrolling

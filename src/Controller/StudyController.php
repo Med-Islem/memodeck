@@ -17,20 +17,24 @@ final class StudyController
         if ($s['card'] === null) {
             render('study/done', [
                 'title'      => 'Study',
+                'bodyClass' => 'page-study',
                 'reviewed'   => $s['reviewed'],
                 'waitingNew' => $s['waiting_new'],
                 'newPerDay'  => $s['new_per_day'],
+                
             ]);
             return;
         }
 
         render('study/index', [
             'title'    => 'Study',
+            'bodyClass' => 'page-study',
             'card'     => $s['card'],
             'dueCount' => $s['due'],
             'newCount' => $s['new'],
             'reviewed' => $s['reviewed'],
             'scripts'  => ['study.js'],
+            
         ]);
     }
 

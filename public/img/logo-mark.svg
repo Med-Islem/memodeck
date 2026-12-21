@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 875 878" fill="#5170ff" role="img" aria-label="MemoDeck">
+  <rect x="0" y="4" width="421" height="421" rx="20"/>
+  <path d="M474 0H522.5A351.8 351.8 0 0 1 874.3 350.9V402Q874.3 422 854.3 422H474Q454 422 454 402V20Q454 0 474 0Z"/>
+  <path d="M21 455H69.3A352.3 352.3 0 0 1 421.6 806.8V857Q421.6 877 401.6 877H21Q1 877 1 857V475Q1 455 21 455Z"/>
+  <rect x="454" y="456" width="421" height="421" rx="20"/>
+</svg>

@@ -1,5 +1,6 @@
-<section class="narrow">
+<section class="narrow auth" data-enter>
   <h1>Create your account</h1>
+  <p class="lead">Free, and ready in a minute.</p>
 
   <?php if (!empty($errors)): ?>
     <ul class="errors" role="alert">
@@ -28,8 +29,8 @@
     <input type="password" id="password_confirm" name="password_confirm"
            required minlength="8" maxlength="72" autocomplete="new-password">
 
-    <button type="submit">Register</button>
+    <button type="submit">Create account</button>
   </form>
 
-  <p>Already have an account? <a href="/login">Log in</a></p>
+  <p class="switch">Already have an account? <a href="/login">Log in</a></p>
 </section>

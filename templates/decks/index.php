@@ -32,6 +32,7 @@
       <li class="deck-card"
           data-course="<?= e($d['course']) ?>"
           data-text="<?= e(mb_strtolower($d['title'] . ' ' . $d['course'] . ' ' . $d['description'])) ?>">
+        <span class="deck-cover" data-tone="<?= e((int)$d['id'] % 4) ?>" aria-hidden="true"></span>
         <h2><a href="/decks/view?id=<?= e($d['id']) ?>"><?= e($d['title']) ?></a></h2>
         <p class="meta">
           <?= e($d['course']) ?> · by <?= e($d['owner_name']) ?> ·

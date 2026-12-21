@@ -158,15 +158,14 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 700;
   line-height: 1.12;
   letter-spacing: -.02em;
   text-wrap: balance;
   margin: 0 0 .5em;
 }
 h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 760; }
-h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); margin-top: 2.2em; }
-h3 { font-size: 1.15rem; }
+h2 { font-size: clamp(1.45rem, 2.6vw, 2rem); font-weight: 700; margin-top: 2.2em; }
+h3 { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: .08em; }
 a:hover { text-decoration-thickness: .16em; }
@@ -368,19 +367,20 @@ button:disabled { opacity: .6; cursor: wait; transform: none; }
 .button.secondary:hover, button.secondary:hover { background: var(--surface-2); }
 button.danger { background: transparent; color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
 button.danger:hover { background: var(--bad-bg); }
-button.link-danger { min-height: 0; margin: 0 0 0 .75rem; padding: 0; background: none; color: var(--bad); text-decoration: underline; box-shadow: none; border-radius: 4px; font-weight: 600; }
+button.link-danger { min-height: var(--tap); margin: 0; padding: 0 .6rem; background: none; color: var(--bad); text-decoration: underline; box-shadow: none; border-radius: 4px; font-weight: 600; }
 button.link-danger:hover { transform: none; box-shadow: none; }
 
 /* ---------- 6. Forms ---------- */
 form label { display: block; margin: 1.1rem 0 .35rem; font-weight: 650; }
 form input[type="text"], form input[type="email"], form input[type="password"], input[type="search"],
-form textarea, form select {
-  width: 100%; min-height: var(--tap); padding: .7rem .95rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+form textarea, select {
+  width: 100%; padding: .7rem .95rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--ink); font: inherit; transition: border-color .2s, box-shadow .2s;
 }
+form input[type="text"], form input[type="email"], form input[type="password"], input[type="search"], select { min-height: var(--tap); }
 form textarea { resize: vertical; min-height: 7rem; }
-form input:hover, form textarea:hover, form select:hover, input[type="search"]:hover { border-color: var(--ink); }
-form input:focus-visible, form textarea:focus-visible, form select:focus-visible, input[type="search"]:focus-visible {
+form input:hover, form textarea:hover, select:hover, input[type="search"]:hover { border-color: var(--ink); }
+form input:focus-visible, form textarea:focus-visible, select:focus-visible, input[type="search"]:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 0; border-color: var(--brand);
 }
 form label.checkbox { display: flex; gap: .6rem; align-items: center; font-weight: 500; min-height: var(--tap); }
@@ -574,6 +574,8 @@ details summary { cursor: pointer; font-weight: 650; color: var(--link); min-hei
 .card-table tbody tr:hover { background: color-mix(in srgb, var(--brand) 6%, transparent); }
 .row-actions { white-space: nowrap; }
 .row-actions form { display: inline; }
+.row-actions a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .4rem; vertical-align: middle; }
+.row-actions button.link-danger { vertical-align: middle; }
 
 /* 9f. Study */
 .page-study main { max-width: 780px; }
