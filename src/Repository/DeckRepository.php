@@ -8,7 +8,7 @@ final class DeckRepository
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT d.*, u.name AS owner_name
+            'SELECT d.*, u.name AS owner_name, u.role AS owner_role
              FROM decks d
              JOIN users u ON u.id = d.owner_id
              WHERE d.id = ?'
@@ -22,7 +22,7 @@ final class DeckRepository
     {
         $stmt = $this->pdo->prepare(
             'SELECT d.id, d.owner_id, d.title, d.course, d.description, d.is_public,
-                    u.name AS owner_name,
+                    u.name AS owner_name, u.role AS owner_role,
                     (SELECT COUNT(*) FROM cards c WHERE c.deck_id = d.id) AS card_count,
                     (SELECT COUNT(*) FROM user_decks ud
                       WHERE ud.deck_id = d.id AND ud.user_id = ?) AS followed

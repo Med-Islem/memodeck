@@ -8,6 +8,10 @@ $sections = [
     'Decks'     => ['/decks',     ['/decks', '/cards']],
     'Stats'     => ['/stats',     ['/stats']],
 ];
+// Extra section for teachers and admins (F28). The page itself is also protected on the server.
+if ($user && in_array($user['role'], [Roles::TEACHER, Roles::ADMIN], true)) {
+    $sections['Class'] = ['/teacher/class', ['/teacher']];
+}
 $isActive = function (array $prefixes) use ($uri): bool {
     foreach ($prefixes as $p) {
         if ($uri === $p || str_starts_with($uri, $p . '/')) { return true; }

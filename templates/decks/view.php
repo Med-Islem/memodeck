@@ -3,6 +3,7 @@
   <p class="meta">
     <?= e($deck['course']) ?> · by <?= e($deck['owner_name']) ?> ·
     <span class="badge"><?= $deck['is_public'] ? 'Public' : 'Private' ?></span>
+    <?php if (Roles::isOfficial($deck)): ?><span class="badge badge-official">Official</span><?php endif; ?>
   </p>
   <?php if ($deck['description'] !== ''): ?>
     <p><?= e($deck['description']) ?></p>

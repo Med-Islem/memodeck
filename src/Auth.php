@@ -54,4 +54,25 @@ final class Auth
             redirect('/login');
         }
     }
+
+    
+        public static function role(): ?string
+    {
+        return self::user()['role'] ?? null;
+    }
+
+    public static function hasRole(string ...$roles): bool
+    {
+        $role = self::role();
+        return $role !== null && in_array($role, $roles, true);
+    }
+
+    /** Server-side role check (F28): login first, then the right role, else 403. */
+    public static function requireRole(string ...$roles): void
+    {
+        self::requireLogin();
+        if (!self::hasRole(...$roles)) {
+            abort(403, 'Access denied: your role cannot open this page.');
+        }
+    }
 }

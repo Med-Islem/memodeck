@@ -23,7 +23,7 @@
 
     <label class="checkbox">
       <input type="checkbox" name="is_public" value="1" <?= $deck['is_public'] ? 'checked' : '' ?>>
-      Public (visible to all logged-in users)
+      <?= Auth::hasRole(Roles::TEACHER, Roles::ADMIN) ? 'Public: publish as an official deck for your students' : 'Public (visible to all logged-in users)' ?>
     </label>
 
     <button type="submit">Save</button>

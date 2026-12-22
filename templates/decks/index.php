@@ -38,6 +38,7 @@
           <?= e($d['course']) ?> · by <?= e($d['owner_name']) ?> ·
           <?= e($d['card_count']) ?> card(s) ·
           <span class="badge"><?= $d['is_public'] ? 'Public' : 'Private' ?></span>
+          <?php if (Roles::isOfficial($d)): ?><span class="badge badge-official">Official</span><?php endif; ?>
         </p>
         <?php if ($d['description'] !== ''): ?>
           <p><?= e($d['description']) ?></p>

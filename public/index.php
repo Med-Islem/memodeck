@@ -49,6 +49,10 @@ $dashboardController = fn() => new DashboardController(
 );
 $statsController   = fn() => new StatsController(new ReviewRepository(Database::pdo()));
 $profileController = fn() => new ProfileController(new UserRepository(Database::pdo()));
+$teacherController = fn() => new TeacherController(
+    new ClassStatsRepository(Database::pdo()),
+    new DeckRepository(Database::pdo())
+);
 
 try {
     switch ($path) {
@@ -163,6 +167,10 @@ try {
             Auth::requireLogin();
             $method === 'POST' ? $cardController()->import() : $cardController()->showImport();
             break;
+            
+        case '/teacher/class':
+            isset($_GET['deck']) ? $teacherController()->deck() : $teacherController()->index();
+            break;        
                 
         default:
             http_response_code(404);
