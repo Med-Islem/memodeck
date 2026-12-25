@@ -68,3 +68,15 @@ CREATE TABLE review_log (
   INDEX idx_log_user_date (user_id, reviewed_at),
   INDEX idx_log_card (card_id)
 ) ENGINE=InnoDB;
+
+-- Password reset links. Only the SHA-256 hash of each token is stored.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  token_hash  CHAR(64) NOT NULL UNIQUE,
+  created_at  DATETIME NOT NULL,
+  expires_at  DATETIME NOT NULL,
+  used_at     DATETIME NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_resets_user_created (user_id, created_at)
+) ENGINE=InnoDB;

@@ -58,6 +58,12 @@ $adminController = fn() => new AdminController(
     new DeckRepository(Database::pdo()),
     new CardRepository(Database::pdo())
 );
+$resetController = fn() => new PasswordResetController(
+    new UserRepository(Database::pdo()),
+    new PasswordResetRepository(Database::pdo()),
+    new Mailer($config),
+    (string)($config['app_url'] ?? 'http://localhost:8000')
+);
 try {
     switch ($path) {
         case '/':
@@ -191,7 +197,16 @@ try {
         case '/admin/decks/delete':
             if ($method !== 'POST') { redirect('/admin/decks'); }
             $adminController()->deleteDeck();
-            break;       
+            break;
+            
+        case '/forgot-password':
+            $method === 'POST' ? $resetController()->request() : $resetController()->showRequest();
+            break;
+
+        case '/reset-password':
+            $method === 'POST' ? $resetController()->reset() : $resetController()->showReset();
+            break;
+            
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

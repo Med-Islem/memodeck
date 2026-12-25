@@ -692,3 +692,6 @@ kbd {
 .role-form select { width: auto; min-height: 40px; padding: .4rem .7rem; }
 .role-form button { min-height: 40px; padding: .4rem 1rem; }
 .panel > h2:first-child { margin-top: 0; }
+
+/* ---------- Password reset ---------- */
+.field-help { margin: .6rem 0 0; font-size: .92rem; }

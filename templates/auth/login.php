@@ -18,6 +18,7 @@
 
     <label for="password">Password</label>
     <input type="password" id="password" name="password" required autocomplete="current-password">
+    <p class="field-help"><a href="/forgot-password">Forgot your password?</a></p>
 
     <button type="submit">Log in</button>
   </form>
