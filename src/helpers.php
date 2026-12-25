@@ -31,8 +31,10 @@ function csrf_field(): string
 /** True if the CSRF token sent with the request matches the session's token. */
 function csrf_valid(): bool
 {
-    $sent = $_POST['csrf'] ?? '';
-    return is_string($sent) && hash_equals($_SESSION['csrf'] ?? '', $sent);
+    $sent  = $_POST['csrf'] ?? '';
+    $known = $_SESSION['csrf'] ?? '';
+    // An empty token never counts: without this, "no token in the session" and "no token sent" would match.
+    return is_string($sent) && is_string($known) && $known !== '' && hash_equals($known, $sent);
 }
 
 /** For HTML forms: stop with a 403 page if the token is wrong. */
@@ -43,7 +45,6 @@ function csrf_check(): void
         exit('Invalid request (CSRF).');
     }
 }
-
 /* ---------- Flash messages ---------- */
 
 function flash(string $type, string $message): void

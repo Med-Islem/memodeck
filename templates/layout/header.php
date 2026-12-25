@@ -12,6 +12,9 @@ $sections = [
 if ($user && in_array($user['role'], [Roles::TEACHER, Roles::ADMIN], true)) {
     $sections['Class'] = ['/teacher/class', ['/teacher']];
 }
+if ($user && $user['role'] === Roles::ADMIN) {
+    $sections['Admin'] = ['/admin/users', ['/admin']];
+}
 $isActive = function (array $prefixes) use ($uri): bool {
     foreach ($prefixes as $p) {
         if ($uri === $p || str_starts_with($uri, $p . '/')) { return true; }

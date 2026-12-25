@@ -53,7 +53,11 @@ $teacherController = fn() => new TeacherController(
     new ClassStatsRepository(Database::pdo()),
     new DeckRepository(Database::pdo())
 );
-
+$adminController = fn() => new AdminController(
+    new UserRepository(Database::pdo()),
+    new DeckRepository(Database::pdo()),
+    new CardRepository(Database::pdo())
+);
 try {
     switch ($path) {
         case '/':
@@ -171,7 +175,23 @@ try {
         case '/teacher/class':
             isset($_GET['deck']) ? $teacherController()->deck() : $teacherController()->index();
             break;        
-                
+        case '/admin/users':
+            $adminController()->users();
+            break;
+
+        case '/admin/users/role':
+            if ($method !== 'POST') { redirect('/admin/users'); }
+            $adminController()->changeRole();
+            break;
+
+        case '/admin/decks':
+            $adminController()->decks();
+            break;
+
+        case '/admin/decks/delete':
+            if ($method !== 'POST') { redirect('/admin/decks'); }
+            $adminController()->deleteDeck();
+            break;       
         default:
             http_response_code(404);
             render('error', ['title' => 'Not found', 'code' => 404, 'message' => 'Page not found.']);

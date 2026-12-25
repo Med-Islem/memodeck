@@ -24,4 +24,31 @@ final class Roles
         return !empty($deck['is_public'])
             && in_array($deck['owner_role'] ?? '', [self::TEACHER, self::ADMIN], true);
     }
+
+    /**
+     * Rules for an admin changing someone's role. Returns an error message,
+     * or null when the change is allowed. Pure: the caller supplies the numbers.
+     *
+     * $actor and $target need the keys 'id' and 'role'.
+     * $adminCount = how many admins exist right now.
+     */
+    public static function roleChangeError(array $actor, array $target, string $newRole, int $adminCount): ?string
+    {
+        if (!self::isValid($newRole)) {
+            return 'Unknown role.';
+        }
+        if (($actor['role'] ?? '') !== self::ADMIN) {
+            return 'Only an admin can change roles.';
+        }
+        if ((int)$actor['id'] === (int)$target['id']) {
+            return 'You cannot change your own role.';
+        }
+        if ($target['role'] === $newRole) {
+            return 'This user already has the role "' . $newRole . '".';
+        }
+        if ($target['role'] === self::ADMIN && $newRole !== self::ADMIN && $adminCount <= 1) {
+            return 'The site must keep at least one admin.';
+        }
+        return null;
+    }
 }

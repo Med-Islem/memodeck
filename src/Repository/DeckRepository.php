@@ -90,4 +90,20 @@ final class DeckRepository
         $stmt->execute([$userId, $deckId]);
         return (bool)$stmt->fetchColumn();
     }
+
+        /** Every deck on the site, for moderation. */
+    public function listForAdmin(): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT d.id, d.title, d.course, d.is_public, d.created_at,
+                    u.name AS owner_name, u.role AS owner_role,
+                    (SELECT COUNT(*) FROM cards c WHERE c.deck_id = d.id) AS card_count,
+                    (SELECT COUNT(*) FROM user_decks ud WHERE ud.deck_id = d.id AND ud.user_id <> d.owner_id) AS followers
+             FROM decks d
+             JOIN users u ON u.id = d.owner_id
+             ORDER BY d.created_at DESC, d.id DESC'
+        );
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

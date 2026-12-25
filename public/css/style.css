@@ -681,3 +681,14 @@ kbd {
 
 /* Five or six sections on a very narrow phone: tighter pills (the bar can still scroll) */
 @media (max-width: 419px) { .main-nav a { padding: 0 .7rem; font-size: .92rem; } }
+
+
+/* ---------- Admin ---------- */
+.subnav { display: flex; gap: .2rem; width: fit-content; max-width: 100%; margin: 0 0 1.25rem; padding: .25rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.subnav a { display: grid; place-items: center; min-height: 40px; padding: 0 1.2rem; border-radius: 999px; color: var(--muted); font-weight: 650; text-decoration: none; transition: background .2s, color .2s; }
+.subnav a:hover { color: var(--ink); }
+.subnav a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(21, 25, 46, .12), inset 0 0 0 1px var(--line); }
+.role-form { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.role-form select { width: auto; min-height: 40px; padding: .4rem .7rem; }
+.role-form button { min-height: 40px; padding: .4rem 1rem; }
+.panel > h2:first-child { margin-top: 0; }
